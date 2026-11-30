@@ -10,8 +10,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.freshmarketapp.R
 import com.example.freshmarketapp.model.Producto
+import com.example.freshmarketapp.ui.enEuros
 import com.google.android.material.button.MaterialButton
-import java.util.Locale
 
 class ProductoAdapter(
     private val esFavorito: (Int) -> Boolean,
@@ -53,7 +53,7 @@ class ProductoAdapter(
 
         holder.tvNombre.text = p.nombre
         holder.tvCategoria.text = p.categoria
-        holder.tvPrecio.text = String.format(Locale.forLanguageTag("es-ES"), "%.2f €", p.precio)
+        holder.tvPrecio.text = p.precio.enEuros()
         holder.tvStock.text = ctx.getString(R.string.stock_disponible, p.stock)
         Glide.with(ctx).load(p.imagenUrl).placeholder(R.drawable.ic_catalogo).into(holder.img)
 

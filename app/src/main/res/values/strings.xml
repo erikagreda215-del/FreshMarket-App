@@ -19,4 +19,25 @@
     <string name="cat_bebidas">Bebidas</string>
     <string name="menos">−</string>
     <string name="mas">+</string>
+    <string name="carrito_vacio">Tu carrito está vacío</string>
+    <string name="precio_unidad">%1$s / ud</string>
+    <string name="subtotal">Subtotal: %1$s</string>
+    <string name="base_imponible">Base imponible</string>
+    <string name="iva">IVA (10 %)</string>
+    <string name="total">Total</string>
+    <string name="confirmar_pedido">Confirmar pedido</string>
+    <string name="desc_eliminar">Eliminar del carrito</string>
+    <string name="titulo_pedido">Datos de entrega</string>
+    <string name="hint_nombre">Nombre</string>
+    <string name="hint_direccion">Dirección</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="campo_obligatorio">Campo obligatorio</string>
+    <string name="pedido_confirmado">¡Pedido confirmado!</string>
+    <string name="pedido_creado">Tu pedido nº %1$d se ha registrado correctamente.</string>
+    <string name="error_pedido">No se pudo enviar el pedido. Tu carrito se conserva.</string>
+    <string name="titulo_eliminar">¿Eliminar producto?</string>
+    <string name="mensaje_eliminar">¿Seguro que quieres quitar «%1$s» del carrito?</string>
+    <string name="eliminar">Eliminar</string>
 </resources>
