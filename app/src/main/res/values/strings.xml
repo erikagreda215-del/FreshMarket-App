@@ -4,4 +4,19 @@
     <string name="nav_carrito">Carrito</string>
     <string name="nav_pedidos">Pedidos</string>
     <string name="nav_favoritos">Favoritos</string>
+    <string name="buscar_productos">Buscar productos…</string>
+    <string name="anadir">Añadir</string>
+    <string name="stock_disponible">Stock: %1$d</string>
+    <string name="anadido_carrito">%1$d × %2$s añadido al carrito</string>
+    <string name="error_conexion">No se pudo conectar con el servidor</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="sin_resultados">No hay productos que coincidan</string>
+    <string name="desc_imagen_producto">Imagen del producto</string>
+    <string name="desc_favorito">Marcar como favorito</string>
+    <string name="cat_lacteos">Lácteos</string>
+    <string name="cat_fruteria">Frutería</string>
+    <string name="cat_panaderia">Panadería</string>
+    <string name="cat_bebidas">Bebidas</string>
+    <string name="menos">−</string>
+    <string name="mas">+</string>
 </resources>
