@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">FreshMarket App</string>
+    <string name="nav_catalogo">Catálogo</string>
+    <string name="nav_carrito">Carrito</string>
+    <string name="nav_pedidos">Pedidos</string>
+    <string name="nav_favoritos">Favoritos</string>
 </resources>
