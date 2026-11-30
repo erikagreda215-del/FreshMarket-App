@@ -76,9 +76,9 @@ class ProductoAdapter(
             if (esFavorito(p.id)) R.drawable.ic_favoritos else R.drawable.ic_favorito_borde
         )
         holder.btnFavorito.setOnClickListener {
-            onFavorito(p)
             val pos = holder.bindingAdapterPosition
             if (pos != RecyclerView.NO_POSITION) notifyItemChanged(pos) // repinta el corazón
+            onFavorito(p) // va después: en Favoritos este aviso puede quitar la fila de la lista
         }
     }
 }

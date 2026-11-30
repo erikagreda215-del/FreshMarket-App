@@ -46,4 +46,5 @@
     <string name="cliente_direccion">%1$s · %2$s</string>
     <string name="linea_detalle">%1$d × %2$s</string>
     <string name="producto_generico">Producto #%1$d</string>
+    <string name="sin_favoritos">Aún no tienes favoritos.\nPulsa el corazón en el catálogo para guardarlos aquí.</string>
 </resources>
