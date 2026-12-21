@@ -1,6 +1,7 @@
 package com.example.freshmarketapp.ui.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -92,6 +93,7 @@ class CatalogoFragment : Fragment(R.layout.fragment_catalogo) {
             } catch (e: CancellationException) {
                 throw e // el usuario cambió de pestaña: no es un error de red
             } catch (e: Exception) {
+                Log.e("FreshMarket", "Error de red", e) // el detalle aparece en Logcat
                 adapter.actualizar(emptyList())
                 tvMensaje.text = getString(R.string.error_conexion)
                 tvMensaje.visibility = View.VISIBLE

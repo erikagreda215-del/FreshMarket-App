@@ -2,6 +2,7 @@ package com.example.freshmarketapp.ui.fragments
 
 import android.content.DialogInterface
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -169,6 +170,7 @@ class CarritoFragment : Fragment(R.layout.fragment_carrito) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                Log.e("FreshMarket", "Error de red", e) // el detalle aparece en Logcat
                 Snackbar.make(requireView(), R.string.error_pedido, Snackbar.LENGTH_LONG).show()
             } finally {
                 progressBar.visibility = View.GONE
