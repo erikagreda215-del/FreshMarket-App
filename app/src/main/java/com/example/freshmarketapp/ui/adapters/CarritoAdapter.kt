@@ -15,7 +15,8 @@ import com.google.android.material.button.MaterialButton
 
 class CarritoAdapter(
     private val onCambiarCantidad: (ItemCarrito, Int) -> Unit,
-    private val onEliminar: (ItemCarrito) -> Unit
+    private val onEliminar: (ItemCarrito) -> Unit,
+    private val onLimiteStock: (ItemCarrito) -> Unit
 ) : RecyclerView.Adapter<CarritoAdapter.ViewHolder>() {
 
     private var items: List<ItemCarrito> = emptyList()
@@ -58,7 +59,10 @@ class CarritoAdapter(
         holder.btnMenos.setOnClickListener {
             if (item.cantidad > 1) onCambiarCantidad(item, item.cantidad - 1)
         }
-        holder.btnMas.setOnClickListener { onCambiarCantidad(item, item.cantidad + 1) }
+        holder.btnMas.setOnClickListener {
+            if (item.cantidad < item.stock) onCambiarCantidad(item, item.cantidad + 1)
+            else onLimiteStock(item)   // no se puede pedir más de lo que hay en stock
+        }
         holder.btnEliminar.setOnClickListener { onEliminar(item) }
     }
 }

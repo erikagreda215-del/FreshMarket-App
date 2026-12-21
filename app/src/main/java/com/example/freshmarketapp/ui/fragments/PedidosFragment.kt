@@ -16,6 +16,7 @@ import com.example.freshmarketapp.network.ApiClient
 import com.example.freshmarketapp.ui.adapters.PedidoAdapter
 import com.example.freshmarketapp.ui.enEuros
 import com.example.freshmarketapp.ui.formatearFecha
+import com.example.freshmarketapp.ui.redondear
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.CancellationException
@@ -78,6 +79,9 @@ class PedidosFragment : Fragment(R.layout.fragment_pedidos) {
             getString(R.string.cliente_direccion, pedido.clienteNombre, pedido.direccion)
         vista.findViewById<TextView>(R.id.tvFecha).text = formatearFecha(pedido.fecha)
         vista.findViewById<TextView>(R.id.tvTotal).text = pedido.total.enEuros()
+        val base = redondear(pedido.lineas.sumOf { it.precioUnitario * it.cantidad })
+        vista.findViewById<TextView>(R.id.tvBaseDetalle).text = base.enEuros()
+        vista.findViewById<TextView>(R.id.tvIvaDetalle).text = redondear(pedido.total - base).enEuros()
 
         // Una fila por cada producto del pedido
         val contenedor = vista.findViewById<LinearLayout>(R.id.contenedorLineas)

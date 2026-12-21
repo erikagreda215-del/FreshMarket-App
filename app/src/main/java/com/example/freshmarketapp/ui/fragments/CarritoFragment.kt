@@ -19,6 +19,7 @@ import com.example.freshmarketapp.model.LineaPedido
 import com.example.freshmarketapp.model.PedidoRequest
 import com.example.freshmarketapp.network.ApiClient
 import com.example.freshmarketapp.ui.adapters.CarritoAdapter
+import com.example.freshmarketapp.ui.calcularResumen
 import com.example.freshmarketapp.ui.enEuros
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -58,7 +59,11 @@ class CarritoFragment : Fragment(R.layout.fragment_carrito) {
                 carritoDao.actualizarCantidad(item.productoId, nueva)
                 refrescar()
             },
-            onEliminar = { item -> confirmarEliminar(item) }
+            onEliminar = { item -> confirmarEliminar(item) },
+            onLimiteStock = { item ->
+                Snackbar.make(requireView(), getString(R.string.stock_maximo, item.stock, item.nombre),
+                    Snackbar.LENGTH_SHORT).show()
+            }
         )
 
         val rv = view.findViewById<RecyclerView>(R.id.rvCarrito)
@@ -87,11 +92,11 @@ class CarritoFragment : Fragment(R.layout.fragment_carrito) {
         val items = carritoDao.listar()
         adapter.actualizar(items)
 
-        val total = items.sumOf { it.precio * it.cantidad }
-        val base = total / 1.10
-        tvBase.text = base.enEuros()
-        tvIva.text = (total - base).enEuros()
-        tvTotal.text = total.enEuros()
+        // Los precios no llevan IVA: base = suma de subtotales, IVA = 10 % de la base
+        val resumen = calcularResumen(items.map { it.precio * it.cantidad })
+        tvBase.text = resumen.base.enEuros()
+        tvIva.text = resumen.iva.enEuros()
+        tvTotal.text = resumen.total.enEuros()
 
         val vacio = items.isEmpty()
         tvVacio.visibility = if (vacio) View.VISIBLE else View.GONE
@@ -147,7 +152,7 @@ class CarritoFragment : Fragment(R.layout.fragment_carrito) {
 
     private fun enviarPedido(nombre: String, direccion: String) {
         val items = carritoDao.listar()
-        val total = Math.round(items.sumOf { it.precio * it.cantidad } * 100) / 100.0
+        val total = calcularResumen(items.map { it.precio * it.cantidad }).total // con IVA, como en pantalla
         val pedido = PedidoRequest(
             clienteNombre = nombre,
             direccion = direccion,

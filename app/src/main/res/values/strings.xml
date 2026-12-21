@@ -47,4 +47,6 @@
     <string name="linea_detalle">%1$d × %2$s</string>
     <string name="producto_generico">Producto #%1$d</string>
     <string name="sin_favoritos">Aún no tienes favoritos.\nPulsa el corazón en el catálogo para guardarlos aquí.</string>
+    <string name="stock_maximo">Máximo %1$d unidades de %2$s (stock disponible)</string>
+    <string name="sin_productos">No hay productos disponibles</string>
 </resources>

@@ -3,48 +3,55 @@ package com.example.freshmarketapp.database
 import android.content.ContentValues
 import android.content.Context
 import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.C_CANTIDAD
+import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.C_ID_LOCAL
 import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.C_IMAGEN_URL
 import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.C_NOMBRE
 import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.C_PRECIO
 import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.C_PRODUCTO_ID
-import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.C_ID_LOCAL
+import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.C_STOCK
 import com.example.freshmarketapp.database.FreshMarketDbHelper.Companion.T_CARRITO
 import com.example.freshmarketapp.model.ItemCarrito
 
 /**
  * Operaciones CRUD del carrito sobre la tabla carrito_local de SQLite.
- * Los nombres de los métodos son los mismos que antes: las pantallas no cambian.
  */
 class CarritoDao(context: Context) {
 
     private val dbHelper = FreshMarketDbHelper.get(context)
 
-    // INSERT si el producto no está en el carrito; UPDATE sumando la cantidad si ya está
-    fun insertarOSumar(item: ItemCarrito) {
+    /**
+     * INSERT si el producto no está en el carrito; UPDATE sumando la cantidad si ya está.
+     * Nunca se supera el stock: si la suma lo pasa, se queda en el máximo y devuelve false.
+     */
+    fun insertarOSumar(item: ItemCarrito): Boolean {
         val db = dbHelper.writableDatabase
-        db.beginTransaction()   // las dos operaciones van juntas: o todo o nada
+        db.beginTransaction()   // la consulta y la escritura van juntas: o todo o nada
         try {
-            val existe = db.rawQuery(
+            val actual: Int? = db.rawQuery(
                 "SELECT $C_CANTIDAD FROM $T_CARRITO WHERE $C_PRODUCTO_ID = ?",
                 arrayOf(item.productoId.toString())
-            ).use { it.moveToFirst() }
+            ).use { c -> if (c.moveToFirst()) c.getInt(0) else null }
 
-            if (existe) {
-                db.execSQL(
-                    "UPDATE $T_CARRITO SET $C_CANTIDAD = $C_CANTIDAD + ? WHERE $C_PRODUCTO_ID = ?",
-                    arrayOf<Any>(item.cantidad, item.productoId)
-                )
+            val deseada = (actual ?: 0) + item.cantidad
+            val cantidadFinal = minOf(deseada, item.stock)
+
+            val valores = ContentValues().apply {
+                put(C_CANTIDAD, cantidadFinal)
+                put(C_STOCK, item.stock)
+            }
+            if (actual != null) {
+                db.update(T_CARRITO, valores, "$C_PRODUCTO_ID = ?", arrayOf(item.productoId.toString()))
             } else {
-                val valores = ContentValues().apply {
+                valores.apply {
                     put(C_PRODUCTO_ID, item.productoId)
                     put(C_NOMBRE, item.nombre)
                     put(C_PRECIO, item.precio)
-                    put(C_CANTIDAD, item.cantidad)
                     put(C_IMAGEN_URL, item.imagenUrl)
                 }
                 db.insert(T_CARRITO, null, valores)
             }
             db.setTransactionSuccessful()
+            return cantidadFinal == deseada
         } finally {
             db.endTransaction()
         }
@@ -54,7 +61,7 @@ class CarritoDao(context: Context) {
     fun listar(): List<ItemCarrito> {
         val lista = mutableListOf<ItemCarrito>()
         dbHelper.readableDatabase.rawQuery(
-            "SELECT $C_PRODUCTO_ID, $C_NOMBRE, $C_PRECIO, $C_CANTIDAD, $C_IMAGEN_URL " +
+            "SELECT $C_PRODUCTO_ID, $C_NOMBRE, $C_PRECIO, $C_CANTIDAD, $C_IMAGEN_URL, $C_STOCK " +
                 "FROM $T_CARRITO ORDER BY $C_ID_LOCAL",
             null
         ).use { c ->
@@ -65,7 +72,8 @@ class CarritoDao(context: Context) {
                         nombre = c.getString(1),
                         precio = c.getDouble(2),
                         cantidad = c.getInt(3),
-                        imagenUrl = c.getString(4) ?: ""
+                        imagenUrl = c.getString(4) ?: "",
+                        stock = c.getInt(5)
                     )
                 )
             }
@@ -73,8 +81,9 @@ class CarritoDao(context: Context) {
         return lista
     }
 
-    // UPDATE de la cantidad de una línea
+    // UPDATE de la cantidad de una línea (nunca por debajo de 1)
     fun actualizarCantidad(productoId: Int, cantidad: Int) {
+        if (cantidad < 1) return
         val valores = ContentValues().apply { put(C_CANTIDAD, cantidad) }
         dbHelper.writableDatabase.update(
             T_CARRITO, valores, "$C_PRODUCTO_ID = ?", arrayOf(productoId.toString())

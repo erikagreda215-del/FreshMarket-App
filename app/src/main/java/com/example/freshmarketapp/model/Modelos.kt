@@ -11,7 +11,8 @@ data class ProductosResponse(val estado: String, val productos: List<Producto>)
 
 data class ItemCarrito(
     val productoId: Int, val nombre: String, val precio: Double,
-    var cantidad: Int, val imagenUrl: String
+    var cantidad: Int, val imagenUrl: String,
+    val stock: Int = Int.MAX_VALUE   // stock disponible al añadirlo (límite del botón +)
 )
 
 data class LineaPedido(

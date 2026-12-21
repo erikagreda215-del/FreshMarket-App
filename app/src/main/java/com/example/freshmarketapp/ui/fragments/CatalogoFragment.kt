@@ -18,6 +18,7 @@ import com.example.freshmarketapp.model.ItemCarrito
 import com.example.freshmarketapp.model.Producto
 import com.example.freshmarketapp.network.ApiClient
 import com.example.freshmarketapp.ui.adapters.ProductoAdapter
+import com.example.freshmarketapp.ui.normalizado
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -35,6 +36,7 @@ class CatalogoFragment : Fragment(R.layout.fragment_catalogo) {
     private var todos: List<Producto> = emptyList()
     private var textoBusqueda = ""
     private var categoria: String? = null
+    private var cargado = false   // true cuando la API ha respondido bien
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -48,9 +50,13 @@ class CatalogoFragment : Fragment(R.layout.fragment_catalogo) {
         adapter = ProductoAdapter(
             esFavorito = { id -> favoritosDao.esFavorito(id) },
             onAnadir = { p, cantidad ->
-                carritoDao.insertarOSumar(ItemCarrito(p.id, p.nombre, p.precio, cantidad, p.imagenUrl))
+                val completo = carritoDao.insertarOSumar(
+                    ItemCarrito(p.id, p.nombre, p.precio, cantidad, p.imagenUrl, p.stock)
+                )
                 (activity as? MainActivity)?.actualizarBadge()
-                Snackbar.make(view, getString(R.string.anadido_carrito, cantidad, p.nombre), Snackbar.LENGTH_SHORT)
+                val mensaje = if (completo) getString(R.string.anadido_carrito, cantidad, p.nombre)
+                              else getString(R.string.stock_maximo, p.stock, p.nombre)
+                Snackbar.make(view, mensaje, Snackbar.LENGTH_SHORT)
                     .setAnchorView(requireActivity().findViewById<View>(R.id.bottom_nav))
                     .show()
             },
@@ -89,6 +95,7 @@ class CatalogoFragment : Fragment(R.layout.fragment_catalogo) {
             btnReintentar.visibility = View.GONE
             try {
                 todos = ApiClient.api.getProductos().productos
+                cargado = true
                 aplicarFiltros()
             } catch (e: CancellationException) {
                 throw e // el usuario cambió de pestaña: no es un error de red
@@ -105,16 +112,22 @@ class CatalogoFragment : Fragment(R.layout.fragment_catalogo) {
     }
 
     private fun aplicarFiltros() {
+        if (!cargado) return
+        val busqueda = textoBusqueda.trim().normalizado()
         val filtrados = todos.filter {
             (categoria == null || it.categoria == categoria) &&
-                    it.nombre.contains(textoBusqueda, ignoreCase = true)
+                    it.nombre.normalizado().contains(busqueda)
         }
         adapter.actualizar(filtrados)
-        if (filtrados.isEmpty() && todos.isNotEmpty()) {
-            tvMensaje.text = getString(R.string.sin_resultados)
-            tvMensaje.visibility = View.VISIBLE
-        } else if (todos.isNotEmpty()) {
-            tvMensaje.visibility = View.GONE
+        when {
+            todos.isEmpty() -> mostrarMensaje(getString(R.string.sin_productos))      // BD sin productos
+            filtrados.isEmpty() -> mostrarMensaje(getString(R.string.sin_resultados)) // filtro sin resultados
+            else -> tvMensaje.visibility = View.GONE
         }
+    }
+
+    private fun mostrarMensaje(texto: String) {
+        tvMensaje.text = texto
+        tvMensaje.visibility = View.VISIBLE
     }
 }

@@ -29,9 +29,13 @@ class FavoritosFragment : Fragment(R.layout.fragment_favoritos) {
         adapter = ProductoAdapter(
             esFavorito = { id -> favoritosDao.esFavorito(id) },
             onAnadir = { p, cantidad ->
-                carritoDao.insertarOSumar(ItemCarrito(p.id, p.nombre, p.precio, cantidad, p.imagenUrl))
+                val completo = carritoDao.insertarOSumar(
+                    ItemCarrito(p.id, p.nombre, p.precio, cantidad, p.imagenUrl, p.stock)
+                )
                 (activity as? MainActivity)?.actualizarBadge()
-                Snackbar.make(view, getString(R.string.anadido_carrito, cantidad, p.nombre), Snackbar.LENGTH_SHORT)
+                val mensaje = if (completo) getString(R.string.anadido_carrito, cantidad, p.nombre)
+                              else getString(R.string.stock_maximo, p.stock, p.nombre)
+                Snackbar.make(view, mensaje, Snackbar.LENGTH_SHORT)
                     .setAnchorView(requireActivity().findViewById<View>(R.id.bottom_nav))
                     .show()
             },

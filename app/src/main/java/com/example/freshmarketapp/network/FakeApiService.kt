@@ -27,7 +27,7 @@ class FakeApiService : ApiService {
 
     // Pedidos "guardados en el servidor" mientras la app está abierta
     private val pedidos = mutableListOf(
-        Pedido(1, "Erik", "Calle Mayor 1", 3.45, "2026-11-30 16:00:00",
+        Pedido(1, "Erik", "Calle Mayor 1", 3.80, "2026-11-30 16:00:00",
             listOf(LineaPedido(1, 3, 1.15, "Leche Entera 1L")))
     )
 

@@ -13,7 +13,7 @@ class FreshMarketDbHelper private constructor(context: Context) :
 
     companion object {
         const val DB_NOMBRE = "freshmarket_local.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2   // v2: el carrito guarda también el stock
 
         // Tabla del carrito
         const val T_CARRITO = "carrito_local"
@@ -49,8 +49,9 @@ class FreshMarketDbHelper private constructor(context: Context) :
                 $C_PRODUCTO_ID INTEGER NOT NULL UNIQUE,
                 $C_NOMBRE TEXT NOT NULL,
                 $C_PRECIO REAL NOT NULL,
-                $C_CANTIDAD INTEGER NOT NULL,
-                $C_IMAGEN_URL TEXT
+                $C_CANTIDAD INTEGER NOT NULL CHECK ($C_CANTIDAD > 0),
+                $C_IMAGEN_URL TEXT,
+                $C_STOCK INTEGER NOT NULL
             )
             """.trimIndent()
         )

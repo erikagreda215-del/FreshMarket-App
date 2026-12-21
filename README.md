@@ -33,8 +33,12 @@ backend_php/     freshmarket_db.sql + conexion.php, productos.php, crear_pedido.
 | Método | Endpoint | Descripción |
 |---|---|---|
 | GET | `productos.php?categoria=&q=` | Productos con stock (filtros opcionales) |
-| POST | `crear_pedido.php` | Crea el pedido en una transacción y descuenta stock → `201 {pedido_id}` |
+| POST | `crear_pedido.php` | Valida los datos, crea el pedido en una transacción y descuenta stock → `201 {pedido_id, base, iva, total}` |
 | GET | `historial_pedidos.php` | Pedidos con sus líneas, del más reciente al más antiguo |
+
+## Notas
+- **IVA:** los precios del catálogo no incluyen IVA. Base imponible = suma de subtotales; IVA = 10 % de la base; total = base + IVA (redondeo a céntimos).
+- **Casos límite:** `backend_php/datos_prueba_limite.sql` añade productos con stock 0 y 1, precio 0,01 € y 9999,99 € para las pruebas (bórralos después).
 
 ## Imágenes
 Fotos de [Unsplash](https://unsplash.com) (licencia Unsplash).
